@@ -1586,14 +1586,16 @@ pub(crate) fn let_go_idle() {
         // Not taken from upstream 8265eab: letting a window in the card's memory go after 2 s
         // when the card is at its target. An RX 6800 XT on 4.5 faulted in a freed heap of placed
         // buffers right after loading a save (larp-amd issue 236); 4.5.1 waits as 4.4 did.
+        let vram_idle_ms = idle_ms;
         let idle: Vec<(u64, u64)> = map
             .iter()
             .filter(|(_, s)| {
                 // A window of memory the GPU owns holds its bytes alone:
                 // kept.
+                let limit_ms = if s.mapped || s.card.is_some() { vram_idle_ms } else { idle_ms };
                 !s.owned
                     && Arc::strong_count(s) == 1
-                    && crate::host::long_ago(s.used.load(Ordering::Relaxed), idle_ms, IDLE_FRAMES)
+                    && crate::host::long_ago(s.used.load(Ordering::Relaxed), limit_ms, IDLE_FRAMES)
                     && crate::host::references(&s.buffer) == 1
             })
             .map(|(key, _)| *key)
