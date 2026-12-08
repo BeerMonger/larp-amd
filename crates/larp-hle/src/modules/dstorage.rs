@@ -1510,9 +1510,12 @@ mod queue_tests {
         }
     }
 
-    fn test_req(source_size: u32, options: u64) -> Request {
+    fn test_req(source_size: u32) -> Request {
         Request {
-            options,
+            // Staging is reserved only for compressed file reads. The
+            // fairness tests model that path, not a raw direct-to-destination
+            // request, so their reservations must be buffered.
+            options: ZLIB,
             destination: std::ptr::null_mut(),
             _page_offset: 0,
             destination_size: source_size,
@@ -1531,7 +1534,7 @@ mod queue_tests {
             .get_mut(&id)
             .unwrap()
             .unsubmitted
-            .push(Command::Read(test_req(source_size, 0), None));
+            .push(Command::Read(test_req(source_size), None));
         lanes.submit(id);
     }
 
