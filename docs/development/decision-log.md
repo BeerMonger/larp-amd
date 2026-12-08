@@ -10,8 +10,7 @@ upstream PR state.
 |---|---|---|---|---|---|
 | [larp-amd #842](https://github.com/iceboerg00/larp-amd/pull/842) | [LarpCity/larp #183](https://github.com/larpcity/larp/pull/183) | Included | Testing | No | Open [#842](https://github.com/iceboerg00/larp-amd/pull/842) |
 | [larp-amd #733](https://github.com/iceboerg00/larp-amd/pull/733) | [larp-amd #733](https://github.com/iceboerg00/larp-amd/pull/733) | Included | Testing | No | Open [#733](https://github.com/iceboerg00/larp-amd/pull/733) |
-| [larp-amd #106](https://github.com/iceboerg00/larp-amd/pull/106) | [larp-amd #106](https://github.com/iceboerg00/larp-amd/pull/106) | Included with integration fix | Testing | No | Open [#106](https://github.com/iceboerg00/larp-amd/pull/106) |
-| [#106 shadow eviction guard](https://github.com/iceboerg00/larp-amd/pull/106) | [larp-amd #106 adaptation](https://github.com/iceboerg00/larp-amd/pull/106) | Retained | Testing | No | Not submitted separately |
+| [larp-amd #106](https://github.com/iceboerg00/larp-amd/pull/106) | [larp-amd #106](https://github.com/iceboerg00/larp-amd/pull/106) | Included with integration fix; 4.6.1 shadow-eviction guard retained | Testing | No | Open [#106](https://github.com/iceboerg00/larp-amd/pull/106) |
 | [larp-amd #97](https://github.com/iceboerg00/larp-amd/pull/97) | [larp-amd #97](https://github.com/iceboerg00/larp-amd/pull/97) | Newer base equivalent retained | Accepted | Yes | Open [#97](https://github.com/iceboerg00/larp-amd/pull/97) |
 
 ## Entry template
