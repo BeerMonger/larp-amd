@@ -1,7 +1,9 @@
 # Cumulative Wave64, facial, and performance branch
 
-Base: `amd-4.6.1` (`42f2cf5`). This branch is an integration/testing branch,
-not a replacement for the upstream PRs it carries.
+Base: upstream `main` at `6b5c936` (the amd-4.6.1 merge). The separately
+packaged runtime test remains based on the known-good amd-4.6.1 release. This
+branch is an integration/testing branch, not a replacement for the upstream
+PRs it carries.
 
 ## Imported PRs
 
@@ -13,8 +15,8 @@ not a replacement for the upstream PRs it carries.
 
 ## Integration notes
 
-- #106 needed one 4.6.1-specific fix: `raw` is diagnostics-only there, so its
-  non-diagnostics `let _ = raw` suppression is removed.
+- #106 needs one integration fix: `raw` is diagnostics-only in this code, so
+  its non-diagnostics `let _ = raw` suppression is removed.
 - The 4.6.1 base already has a newer, default-on implementation of #97's
   placed-view deduplication (`LARP_ZERO_VIEW_PADDING`), so this branch retains
   it instead of applying #97's older conflicting `descriptor/placed.rs` patch.
