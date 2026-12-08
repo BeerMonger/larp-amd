@@ -2,6 +2,15 @@
 
 This repository uses an upstream-first, cumulative integration workflow.
 
+## Priority 0: stutter elimination
+
+Work methodically toward removing stutter. Start from an existing upstream
+fix, release, benchmark protocol, or documented workaround; reproduce its
+scene sequence and measurements before changing it. Treat that solution as a
+modifiable starting point, not an immutable constraint: improve it when
+testing exposes a concrete gap. Design a new fix only when existing solutions
+are unavailable, unsuitable, or demonstrably ineffective.
+
 ## Evidence before invention
 
 Prefer the smallest proven solution. Before designing a bespoke fix, search
@@ -28,6 +37,18 @@ Each increment must be atomic:
    port, name both the originating PR and its larp-amd target.
 4. Push only after the rebase, using `git push --force-with-lease` when the
    rebase rewrote published history.
+
+## Acceptance benchmark
+
+Use larp-amd [issue #51](https://github.com/iceboerg00/larp-amd/issues/51) as
+the public reference protocol: Series S preset with ray tracing on, warm cache,
+the 180-second world-entry-to-boat scenario, median FPS, hitches at
+≥100/250/500 ms, and worst frame. The issue does not publish its automated
+input trace. Reproduce the same scene sequence and duration with the smallest
+documented local driver needed to pass the start gate; do not add scene-skips
+or free-driving input. Record that driver with each result. Discard cold-cache
+runs. Kerosene is diagnostic-only; do not substitute an ad-hoc Kerosene route
+for this protocol.
 
 ## Decision log
 
