@@ -20,6 +20,22 @@ Each increment must be atomic:
 4. Push only after the rebase, using `git push --force-with-lease` when the
    rebase rewrote published history.
 
+## Decision log
+
+`docs/development/decision-log.md` is a concise historical record of included
+changes. Use this column order: Target item, Origin, Decision, Rationale,
+Acceptance test, Fork `main`, Upstream PR.
+
+- Link every Target item and Origin value to the relevant PR. For a port, keep
+  the originating PR as the Origin of its larp-amd target; do not create a
+  second row solely for that source PR.
+- Keep Decision to `Included` or `Newer equivalent retained`.
+- Put the brief technical justification in Rationale, not Decision.
+- Acceptance test is `Testing` until the exact fork artifact passes acceptance;
+  use `Accepted` only once it is in fork `main`.
+- Fork `main` is `Yes` only after that promotion; otherwise `No`.
+- Upstream PR is a direct link to the submitted PR or `Not submitted`.
+
 Keep runtime test packages and saved-game prefixes separate from the source
 branch. A known-good runtime profile is a baseline, not a target for
 experimental changes.
