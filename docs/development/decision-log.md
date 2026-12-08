@@ -4,7 +4,7 @@ This historical log records completed inclusion decisions in cumulative test
 branches, their acceptance result, whether they reached fork `main`, and their
 upstream PR state.
 
-## 2026-12-08 — `dev/cumulative-wave64-facial-perf`
+## 2026-12-08 — `testing`
 
 | Target item | Origin | Decision | Acceptance test | Fork `main` | Upstream PR |
 |---|---|---|---|---|---|
