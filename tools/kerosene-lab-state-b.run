@@ -1,0 +1,2 @@
+# A distinct payload makes Kerosene re-run the readiness probe.
+state readiness-b

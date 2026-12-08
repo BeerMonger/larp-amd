@@ -106,6 +106,29 @@ gameplay input. A successful bootstrap is: pipeline counter finishes, the
 Account Picker disappears, and the first scene renders. Do not substitute
 keyboard injection, focus automation, a clock delay, or repeated inputs.
 
+## Kerosene readiness and streaming checks
+
+Kerosene is installed in the `testing` profile only. Use its built-in
+`lab.run` mechanism rather than desktop input to verify that a launched build
+has reached a live world state. Start the helper *before* the logged Faugus
+launch:
+
+```bash
+tools/arm-kerosene-lab.sh
+python3 -m faugus.runner --game gta-vi-larp-amd-fork-testing --logs
+```
+
+The helper waits for a new Kerosene launch, writes a non-mutating `state`
+probe, and succeeds only when `ViceHook.log` reports an alive, visible player.
+It does not move the player or alter the save. This is a startup/readiness
+check, not a performance benchmark.
+
+`tools/arm-kerosene-lab.sh --nature` arms Kerosene's existing `tpcheck nature`
+streaming pass only after the same readiness check. It teleports through its
+landmark locations, so use it only in free roam or after an identified,
+recoverable save snapshot. Its `ViceHook.log` result is a stability/streaming
+signal, not a PortWatch-comparable frame-time capture.
+
 ## PortWatch-comparable performance run
 
 Follow the published [PortWatch Lab rule](https://portwatch-vi.xyz/lab/) for

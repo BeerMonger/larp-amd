@@ -1,0 +1,3 @@
+# Kerosene's built-in world-streaming and landing pass (about five minutes).
+# Use only with a free-roam test save: it teleports the current player.
+tpcheck nature

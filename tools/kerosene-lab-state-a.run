@@ -1,0 +1,2 @@
+# Non-mutating world-readiness probe for Kerosene's existing lab runner.
+state readiness-a
