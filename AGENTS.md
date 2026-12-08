@@ -48,3 +48,17 @@ Acceptance test, Fork `main`, Upstream PR.
 Keep runtime test packages and saved-game prefixes separate from the source
 branch. A known-good runtime profile is a baseline, not a target for
 experimental changes.
+
+## Faugus runtime profiles
+
+Maintain exactly two fork runtime profiles, mirroring the repository lanes:
+
+- `testing` is the one profile for the artifact built from the fork's
+  `testing` branch. Rebuild or replace this profile in place for each
+  cumulative acceptance run; do not create per-PR or diagnostic profiles.
+- `stable` is the one profile for an artifact promoted to the fork's `main`
+  branch after acceptance. Do not modify it during testing.
+
+Preserve the save data when rebuilding either profile. Record acceptance and
+promotion in the decision log; the profile name is not a separate decision-log
+row.
