@@ -17,6 +17,26 @@ Keep exactly two Faugus entries:
 Both profiles keep their own Proton prefix and save data. Never make a
 per-PR profile and never copy or clear a save to reset a test.
 
+## C0 control artifact
+
+Before replacing the testing executable for a cumulative candidate, preserve
+the currently running artifact as the control. C0 is the same testing prefix,
+save, cache, Faugus entry, runner, game invocation, and settings; the next
+run differs only in the candidate executable. The current C0 snapshot is
+source revision `78662cd`, executable SHA-256
+`eb659ca119d21d11373737bb27e03fadd271b1a090faee67abde44ab5bd590db`, stored
+at:
+
+```text
+/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-testing/control-artifacts/larp-C0-78662cd.exe
+```
+
+It is the cumulative testing baseline containing the already-included #842,
+#733, and #106 work. It is a control for later candidate ports, not an
+isolation control for #106 itself. Do not treat a frame-generation run as the
+formal frame-pacing control: use the FG-off Quality configuration below when
+collecting comparable stutter telemetry.
+
 Start the saved testing entry with Faugus itself:
 
 ```bash
