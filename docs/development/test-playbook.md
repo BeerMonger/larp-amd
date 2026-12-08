@@ -17,6 +17,23 @@ Keep exactly two Faugus entries:
 Both profiles keep their own Proton prefix and save data. Never make a
 per-PR profile and never copy or clear a save to reset a test.
 
+Start the saved testing entry with Faugus itself:
+
+```bash
+faugus-launcher --game gta-vi-larp-amd-fork-testing
+```
+
+For a reproducible launch with Faugus's stdout/stderr log retained, use its
+Python runner directly instead. The shell wrapper intentionally consumes the
+arguments after `--game`, so it does not forward `--logs`:
+
+```bash
+python3 -m faugus.runner --game gta-vi-larp-amd-fork-testing --logs
+```
+
+This still loads the same saved Faugus entry; it writes the launch output
+under `~/.local/share/faugus-launcher/logs/gta-vi-larp-amd-fork-testing/`.
+
 ## Faugus launch contract
 
 Use the Series S game invocation:
@@ -105,3 +122,12 @@ the virtual-pad `ready` step advanced through the Account Picker and rendered
 the first world scene without desktop input. A frame-generation run is not
 PortWatch-comparable; it must be repeated with FG off before being treated as
 such.
+
+## Watchdog-stall diagnosis
+
+For a testing-only reproduction of a 30-second freeze followed by a
+`+0x2215c35` or `+0x23cf683` crash, add `LARP_STACKS_AT_KILL=1` to the
+testing entry and launch through the logged command above. It records the
+thread stacks at the watchdog kill in Faugus's captured stderr. Preserve the
+cache and settings for the reproduction. Do not use `LARP_TITLE_WATCHDOG=0`
+as a fix: it only prevents the title from exiting a real stall.
