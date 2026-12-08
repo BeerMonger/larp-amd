@@ -1,0 +1,6 @@
+# Minimal unattended-start driver for the larp Account Picker.
+#
+# `ready` is runner-native: it waits until larp has observed and lifted its
+# own startup-pipeline input hold, then emits one clean virtual-pad A press.
+# It is independent of compile duration and introduces no gameplay movement.
+ready press A 4000

@@ -1,0 +1,107 @@
+# Known-good test mechanics
+
+This is the reproducible runtime procedure for the fork. It records how to
+build, launch, enter the world, and collect comparable evidence. It is not a
+change log; included PRs and their acceptance state belong in the
+[decision log](decision-log.md).
+
+## Runtime lanes
+
+Keep exactly two Faugus entries:
+
+| Lane | Runtime directory | Purpose |
+|---|---|---|
+| `testing` | `/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-testing` | Cumulative artifact from the fork `testing` branch. Replace only this executable during evaluation. |
+| `stable` | `/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-stable` | Accepted artifact from fork `main`. Do not modify it while testing. |
+
+Both profiles keep their own Proton prefix and save data. Never make a
+per-PR profile and never copy or clear a save to reset a test.
+
+## Faugus launch contract
+
+Use the Series S game invocation:
+
+```text
+run "Z:\\home\\generic\\Games\\Grand Theft Auto VI\\game\\game_scarlett_master.exe" --execute --console series-s -- -skipToIIS
+```
+
+The testing entry must keep a valid Windows-visible FSR directory and the
+runner-native bootstrap script:
+
+```text
+LARP_BORDERLESS=on
+LARP_PERF_OVERLAY=1
+LARP_INPUT_SCRIPT='Z:\\home\\generic\\Documents\\Codex\\2026-12-07\\ada\\larp-amd\\tools\\account-picker-after-pipeline.input'
+LARP_FSR_PATH='Z:\\home\\generic\\Games\\Grand Theft Auto VI\\larp-amd-fork-testing\\bin\\fsr'
+```
+
+`LARP_FSR_PATH` is required: a missing or wrong path produces malformed DXIL
+translation failures and dropped draws. Do not set `PROTON_FSR4_UPGRADE`;
+OptiScaler owns the optional FSR 4 replacement.
+
+For an FSR frame-generation visual/stability run, additionally set:
+
+```text
+LARP_FSR_FG_PROXY=1
+```
+
+This is the known-good workaround for full-screen flicker with FSR frame
+generation. It is not part of a PortWatch-comparable result, because
+PortWatch requires frame generation off.
+
+## Runner-native startup
+
+`LARP_INPUT_SCRIPT` is the established runner virtual-pad mechanism. Pipeline
+compilation deliberately blocks all title input, so a fixed-time or
+desktop-injected Enter/A press can be discarded. The fork adds a `ready`
+trigger to that existing mechanism. It fires after the runner has observed
+and then released its own pipeline input hold.
+
+Keep `tools/account-picker-after-pipeline.input` as:
+
+```text
+ready press A 4000
+```
+
+This sends one virtual-pad A hold, independent of desktop focus and compile
+duration. It introduces no steering, acceleration, scene skip, or other
+gameplay input. A successful bootstrap is: pipeline counter finishes, the
+Account Picker disappears, and the first scene renders. Do not substitute
+keyboard injection, focus automation, a clock delay, or repeated inputs.
+
+## PortWatch-comparable performance run
+
+Follow the published [PortWatch Lab rule](https://portwatch-vi.xyz/lab/) for
+results intended to be compared across builds:
+
+1. Use a 3840×2160 output and FSR Quality (2560×1440 internal render).
+   On a lower-resolution Linux desktop, use the Lab's documented gamescope
+   4K-output wrapper rather than driver upscaling.
+2. Set frame generation off, including FSR FG, AFMF, Smooth Motion and
+   Lossless Scaling. Do not use RSR or NIS.
+3. Use the normal in-world game path after the bootstrap. PortWatch publishes
+   no route or scripted-input trace, so do not call any local scene driver a
+   PortWatch benchmark.
+4. Discard cold-cache starts. After a few minutes of normal play, record at
+   least one minute of frame times, average/low/high FPS, game VRAM and RAM,
+   elapsed play time, crash count, and a 4K in-world screenshot with the F9
+   performance overlay.
+
+PortWatch accepts a PresentMon, CapFrameX, or OCAT per-frame capture. This
+Linux machine currently has MangoHud, which is useful for the overlay and
+process-memory reading but is not one of the Lab's accepted capture formats;
+do not relabel a MangoHud log as a PortWatch frame-time log.
+
+## Test evidence
+
+Keep the test window borderless and the runner F9 overlay enabled. Capture
+the raw frame-time file, a 4K in-world screenshot, the tested commit, exact
+profile (`testing` or `stable`), settings, and runtime log together. Report
+median/average frame time plus 1% and 0.1% low FPS for local regression work;
+the PortWatch submission values remain average, lowest, and highest FPS.
+
+The current verified implementation result is limited to startup reliability:
+the virtual-pad `ready` step advanced through the Account Picker and rendered
+the first world scene without desktop input. A frame-generation run is not
+PortWatch-comparable; it must be repeated with FG off before being treated as
+such.

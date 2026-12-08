@@ -72,3 +72,22 @@ Enhanced `larp.exe` loads `.dll` and `.asi` mods natively at startup — no `xin
 2. Drop your trainer `.dll` or `.asi` (e.g., `worldsmith.dll`) into `Larp\mods\`.
 3. **Z-ROX Controller Hold (`LARP_TRAINER=1`):** When `LARP_TRAINER=1` is set, `larp.exe` maps the shared Z-ROX memory page (`0x5A52_4F58_0000`) so navigating the Z-ROX menu on a gamepad pauses D-Pad / A / B / LB / RB inputs in-game automatically.
 4. Set `$env:LARP_NO_MODS = '1'` if you want to temporarily boot with all mods disabled.
+
+---
+
+## 4. Unattended startup after pipeline loading
+
+`LARP_INPUT_SCRIPT` provides a runner-native virtual gamepad for repeatable
+testing; it does not depend on window focus, desktop keyboard injection, or a
+physical controller. Timed input can expire while the runner is deliberately
+holding title input during startup pipeline work. Use the `ready` trigger for
+the initial Account Picker instead:
+
+```text
+ready press A 4000
+```
+
+`ready` fires once, on the first input poll after the runner has observed and
+lifted its own pipeline input hold. The four-second press gives the title a
+clean post-hold A edge without adding movement or scene-skipping input. Point
+`LARP_INPUT_SCRIPT` at a UTF-8 text file containing that line.

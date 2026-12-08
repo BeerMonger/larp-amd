@@ -10,6 +10,7 @@
 //! ```text
 //! <when> <what>
 //! <when>: <seconds>s since the process started | f<frame> (frames begun)
+//!         | ready (the first poll after the pipeline input hold lifts)
 //! <what>: press <button> [<ms>]   down, held <ms> (150), up
 //!         down <button> | up <button>
 //!         stick <l|r> <x> <y>     -1 to 1, up positive; held until the
@@ -53,6 +54,7 @@ const PRESS: Duration = Duration::from_millis(150);
 enum When {
     Seconds(Duration),
     Frame(u64),
+    Ready,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -92,7 +94,9 @@ impl fmt::Display for What {
 }
 
 fn when(word: &str) -> Result<When, String> {
-    if let Some(frame) = word.strip_prefix('f') {
+    if word.eq_ignore_ascii_case("ready") {
+        Ok(When::Ready)
+    } else if let Some(frame) = word.strip_prefix('f') {
         frame
             .parse()
             .map(When::Frame)
@@ -106,7 +110,9 @@ fn when(word: &str) -> Result<When, String> {
             .map(When::Seconds)
             .ok_or_else(|| format!("bad time `{word}`"))
     } else {
-        Err(format!("`{word}` is no time (`<seconds>s` or `f<frame>`)"))
+        Err(format!(
+            "`{word}` is no time (`<seconds>s`, `f<frame>`, or `ready`)"
+        ))
     }
 }
 
@@ -167,6 +173,21 @@ fn parse(text: &str) -> Result<Vec<Step>, (usize, String)> {
     Ok(steps)
 }
 
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::{A, What, When, parse};
+
+    #[test]
+    fn ready_step_is_read() {
+        let steps = parse("ready press A 4000\n").expect("ready input step parses");
+        assert_eq!(steps.len(), 1);
+        assert_eq!(steps[0].when, When::Ready);
+        assert_eq!(steps[0].what, What::Press(A, Duration::from_secs(4)));
+    }
+}
+
 /// The host's input with the script's pad on host slot 0.
 struct Scripted {
     host: Box<dyn Source>,
@@ -178,6 +199,11 @@ struct Scripted {
     releases: Vec<(Instant, u32)>,
     sticks: [Option<(f32, f32)>; 2],
     triggers: [Option<f32>; 2],
+    /// The pipeline input hold was observed at least once.  A `ready` step
+    /// must not run merely because the title has not entered that hold yet.
+    saw_input_hold: bool,
+    /// The first poll after the observed hold lifted.
+    input_ready: bool,
 }
 
 impl Scripted {
@@ -185,6 +211,12 @@ impl Scripted {
     /// poll is seen down by at least one reading.
     fn advance(&mut self) {
         let now = Instant::now();
+        let holding_input = larp_gpu::pipeline::holding_input();
+        self.saw_input_hold |= holding_input;
+        if self.saw_input_hold && !holding_input && !self.input_ready {
+            self.input_ready = true;
+            tracing::debug!("input script: pipeline input hold lifted; ready steps may run");
+        }
         let buttons = &mut self.buttons;
         self.releases.retain(|&(at, bit)| {
             let due = at <= now;
@@ -201,6 +233,7 @@ impl Scripted {
         let due = |s: &Step| match s.when {
             When::Seconds(at) => elapsed >= at,
             When::Frame(at) => frame >= at,
+            When::Ready => self.input_ready,
         };
         let (due, left): (Vec<Step>, Vec<Step>) =
             std::mem::take(&mut self.pending).into_iter().partition(due);
@@ -331,6 +364,8 @@ pub(super) fn wrap(host: Box<dyn Source>) -> Box<dyn Source> {
                 releases: Vec::new(),
                 sticks: [None; 2],
                 triggers: [None; 2],
+                saw_input_hold: false,
+                input_ready: false,
             })
         }
         Err((line, e)) => {

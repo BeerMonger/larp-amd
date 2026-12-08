@@ -28,7 +28,7 @@ Before introducing any code, documentation, or test-profile change:
 3. If the worktree is not clean, resolve or commit the existing work before
    rebasing; do not bury unrelated changes in the next increment.
 
-Each increment must be atomic:
+Each integration increment must be atomic:
 
 1. Port one upstream PR or make one focused integration change.
 2. Build and test the resulting branch in proportion to its risk.
@@ -38,17 +38,37 @@ Each increment must be atomic:
 4. Push only after the rebase, using `git push --force-with-lease` when the
    rebase rewrote published history.
 
+Keep known-good runtime mechanics in `docs/development/test-playbook.md`, not
+in the decision log. The decision log records included PRs and equivalent
+upstream work; the playbook records profile setup, launch settings, bootstrap
+input, and measurement procedure.
+
 ## Acceptance benchmark
 
-Use larp-amd [issue #51](https://github.com/iceboerg00/larp-amd/issues/51) as
-the public reference protocol: Series S preset with ray tracing on, warm cache,
-the 180-second world-entry-to-boat scenario, median FPS, hitches at
-≥100/250/500 ms, and worst frame. The issue does not publish its automated
-input trace. Reproduce the same scene sequence and duration with the smallest
-documented local driver needed to pass the start gate; do not add scene-skips
-or free-driving input. Record that driver with each result. Discard cold-cache
-runs. Kerosene is diagnostic-only; do not substitute an ad-hoc Kerosene route
-for this protocol.
+The operational details live in
+[`docs/development/test-playbook.md`](docs/development/test-playbook.md).
+
+Use the published [PortWatch Lab](https://portwatch-vi.xyz/lab/) reporting
+rule as the source of truth for comparable performance acceptance: render at
+2560×1440 to a 3840×2160 output, use a Quality-class upscaler, disable frame
+generation and driver upscaling, play normally in the world, and collect at
+least one minute of PresentMon, CapFrameX, or OCAT frame-time telemetry. Record
+average, low, high, VRAM, game RAM, time played, crashes, and an in-world
+overlay screenshot. Discard cold-cache runs.
+
+PortWatch publishes no automated route or input trace. Do not describe a local
+driver as a PortWatch benchmark or invent one to fill that gap. The runner
+input script is only the minimum bootstrap needed to reach the world; record
+any local scene sequence separately. Kerosene is diagnostic-only and cannot
+substitute for normal play.
+
+For unattended testing, use the runner-native virtual-pad driver at
+`tools/account-picker-after-pipeline.input` via `LARP_INPUT_SCRIPT`. Its
+`ready press A 4000` step runs only after the runner has observed and lifted
+its pipeline input hold. Confirm that the Account Picker disappears and the
+first scene is rendering before collecting telemetry. Do not substitute
+desktop keyboard injection, window-focus automation, fixed-time guesses, or
+repeated gameplay inputs.
 
 ## Decision log
 
