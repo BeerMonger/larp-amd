@@ -1,13 +1,13 @@
 # Development decision log
 
-This append-only log records completed inclusion decisions in cumulative test
+This historical log records completed inclusion decisions in cumulative test
 branches. Each entry identifies the target item, its project/PR of origin, the
 reason, build validation, and the recorded acceptance/promotion state.
 
 ## 2026-12-08 — `dev/cumulative-wave64-facial-perf`
 
 | Target item | Origin | Decision | Rationale | Build validation | Acceptance / profile disposition |
-|---|---|---|---|---|
+|---|---|---|---|---|---|
 | [larp-amd #842](https://github.com/iceboerg00/larp-amd/pull/842) | [LarpCity/larp #183](https://github.com/larpcity/larp/pull/183), ported to larp-amd | Included | Partial active masks on native Wave64 hosts need a zero contribution for absent partner runs. | Windows cross-build passed; the isolated Proton/RADV profile launched pipeline workers. | Present in fork testing; no cumulative-fork acceptance result recorded. |
 | [larp-amd #733](https://github.com/iceboerg00/larp-amd/pull/733) | Native larp-amd PR | Included | Preserves the animation workspace on Wine/RADV and is the focused facial-animation fix. | Release build compiled replacement `0aa7934094794dbf`; the isolated Proton/RADV profile launched. | Present in fork testing; no cumulative-fork acceptance result recorded. |
 | LarpCity #183 integration | [LarpCity/larp #183](https://github.com/larpcity/larp/pull/183), adapted around the larp-amd #842/#733 ports | Included | Carries the remaining accepted runtime coupling: replacement interfaces and selection, Wave64-compatible facial replacement selection, cached-compute deferral, shared shader containers, and frame-interval selection. | Windows-target check and release build passed. | Present in fork testing; no cumulative-fork acceptance result recorded. |
@@ -25,5 +25,5 @@ reason, build validation, and the recorded acceptance/promotion state.
 ## Entry template
 
 | Target item | Origin | Decision | Rationale | Build validation | Acceptance / profile disposition |
-|---|---|---|---|---|
+|---|---|---|---|---|---|
 | `project #NNN` | Native PR, or `source project #NNN → target PR` for a port | Included / retained | Short evidence-based reason | Exact build validation performed and result | Exact acceptance result and whether it was promoted, retained as a baseline, or remains in testing |
