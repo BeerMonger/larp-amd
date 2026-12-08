@@ -2,6 +2,15 @@
 
 This repository uses an upstream-first, cumulative integration workflow.
 
+## Evidence before invention
+
+Prefer the smallest proven solution. Before designing a bespoke fix, search
+this repository, its upstreams, and closely related projects for an existing
+implementation, PR, release note, or documented workaround. Establish whether
+that candidate applies and test it first. Only make a tailored change once the
+existing route is unavailable, unsuitable, or demonstrably ineffective; record
+that reason with the resulting increment.
+
 Before introducing any code, documentation, or test-profile change:
 
 1. Fetch `origin/main`.
