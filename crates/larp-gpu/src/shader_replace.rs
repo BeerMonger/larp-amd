@@ -39,7 +39,7 @@
 //! interface is made from the console's layout and that file
 //! ([`without_translation`]).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -182,15 +182,6 @@ struct Interface {
 
 /// The usable file for program `hash` of `stage`.
 fn file(hash: &str, stage: &str) -> Option<&'static File> {
-    // The upstream facial replacement is validated on AMD and the portable
-    // heap build names its null slot directly. Use the translator otherwise.
-    if hash == "0aa7934094794dbf"
-        && (larp_shader::emit::view_heap_limit() != crate::descriptor::host::portable_view_limits().0
-            || !crate::host::on_wine()
-            || !crate::host::host().is_some_and(|h| h.is_amd()))
-    {
-        return None;
-    }
     let stage = STAGES.iter().find(|s| s.0 == stage)?.0;
     files().get(&(hash.to_owned(), stage))
 }
@@ -231,9 +222,17 @@ fn folder() -> Result<PathBuf, String> {
 fn read(dir: &Path) -> Result<HashMap<(String, &'static str), File>, String> {
     let mut files = HashMap::new();
     let mut refused = 0u64;
+    // Profiles can keep the translated game shaders for replacements that
+    // are incompatible with their host descriptor layout.
+    let native = std::env::var("LARP_NATIVE_SHADERS").unwrap_or_default();
+    let native: HashSet<_> = native.split_ascii_whitespace().collect();
     let entries = std::fs::read_dir(dir)
         .map_err(|e| format!("the replacement shaders' folder {} cannot be read: {e}", dir.display()))?;
     let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.is_file()).collect();
+    paths.retain(|path| {
+        let name = path.file_name().and_then(|name| name.to_str()).unwrap_or_default();
+        !name.split_once('.').is_some_and(|(hash, _)| native.contains(hash))
+    });
     paths.sort();
     let (declarations, paths): (Vec<PathBuf>, Vec<PathBuf>) =
         paths.into_iter().partition(|p| p.extension().is_some_and(|e| e == "views"));

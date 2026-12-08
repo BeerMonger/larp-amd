@@ -162,8 +162,21 @@ impl Pending {
         // since makes it now; one asking later finds it released.
         // One a draw of an earlier run asked for is made and kept, as if
         // asked for already ([`drawn_before`]).
-        let drawn = !self.computes() && drawn_before(&self.key);
-        let warming = !self.computes() && !drawn && self.asked.load(Ordering::Relaxed) == u64::MAX;
+        let computes = self.computes();
+        let drawn = !computes && drawn_before(&self.key);
+        // A cached compute pipeline can be loaded on its first dispatch once
+        // the title's watchdog is live; that avoids compiling all cached
+        // compute pipelines during warm-up while keeping dispatches safe.
+        static DEFER_CACHED_COMPUTE: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
+            std::env::var("LARP_DEFER_CACHED_COMPUTE").as_deref() == Ok("1")
+        });
+        let defer_cached_compute = computes
+            && *DEFER_CACHED_COMPUTE
+            && HEARTBEAT.load(Ordering::Relaxed) != 0
+            && waits_for_all();
+        let warming = !drawn
+            && !defer_cached_compute
+            && self.asked.load(Ordering::Relaxed) == u64::MAX;
         let (mut made, passed) = super::blobs::unless_on_disk(warming, host);
         if passed {
             let released = {
@@ -183,7 +196,7 @@ impl Pending {
             }
             made = host();
         }
-        let compute = made.is_some() && self.computes();
+        let compute = made.is_some() && computes;
         if drawn && made.is_some() {
             KEPT_DRAWN.fetch_add(1, Ordering::Relaxed);
         }
