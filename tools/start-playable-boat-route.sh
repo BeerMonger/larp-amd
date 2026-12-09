@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Begin the measured route only after visual inspection confirms that the boat
-# is under player control. It uses the existing reloadable virtual-pad input:
-# one second of right steer followed by straight acceleration, then the fixed
-# 60-second recorder. It never sends desktop input.
+# Begin the measured route only after visual inspection indicates that the boat
+# is under player control. It verifies that conclusion with the existing
+# non-mutating Kerosene state probe around a one-second runner-native right
+# turn before it starts the fixed 60-second recorder. It never sends desktop
+# input.
 set -euo pipefail
 
 label=${1:-control}
@@ -16,8 +17,12 @@ esac
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 profile='/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-testing'
 active="$profile/control-artifacts/boat-route.active.input"
+lab_dir="$profile/mods/Kerosene"
+log="$profile/mods/ViceHook.log"
 for path in "$active" "$root/boat-route-turn-right.input" \
-  "$root/boat-route-straight.input" "$root/record-playable-boat-baseline.sh"; do
+  "$root/boat-route-straight.input" "$root/record-playable-boat-baseline.sh" \
+  "$root/kerosene-lab-boat-probe-before.run" \
+  "$root/kerosene-lab-boat-probe-after.run" "$lab_dir" "$log"; do
   [ -e "$path" ] || { echo "missing required path: $path" >&2; exit 66; }
 done
 
@@ -28,9 +33,46 @@ install_route() {
   mv "$temporary" "$active"
 }
 
+state_probe() {
+  local source=$1 label=$2 last_line line deadline
+  last_line=$(wc -l < "$log")
+  cp "$source" "$lab_dir/lab.run"
+  deadline=$((SECONDS + 10))
+  while (( SECONDS < deadline )); do
+    line=$(sed -n "$((last_line + 1)),\$p" "$log" | rg "lab: ${label} .* heading .* at \(" | tail -1 || true)
+    [ -n "$line" ] && { printf '%s\n' "$line"; return 0; }
+    sleep 1
+  done
+  echo "timed out waiting for Kerosene ${label} state" >&2
+  return 75
+}
+
+before=$(state_probe "$root/kerosene-lab-boat-probe-before.run" boat-probe-before)
 install_route "$root/boat-route-turn-right.input"
 echo 'right turn started for one second'
 sleep 1
 install_route "$root/boat-route-straight.input"
-echo 'straight acceleration started; recording 60 seconds'
+after=$(state_probe "$root/kerosene-lab-boat-probe-after.run" boat-probe-after)
+
+read -r bx by bh <<<"$(sed -n 's/.*heading \([-0-9.]*\) at (\([-0-9.]*\), \([-0-9.]*\),.*/\2 \3 \1/p' <<<"$before")"
+read -r ax ay ah <<<"$(sed -n 's/.*heading \([-0-9.]*\) at (\([-0-9.]*\), \([-0-9.]*\),.*/\2 \3 \1/p' <<<"$after")"
+if [ -z "${bx:-}" ] || [ -z "${by:-}" ] || [ -z "${bh:-}" ] || [ -z "${ax:-}" ] || [ -z "${ay:-}" ] || [ -z "${ah:-}" ]; then
+  echo 'Kerosene state was not parseable; no benchmark was recorded' >&2
+  exit 75
+fi
+if ! result=$(awk -v bx="$bx" -v by="$by" -v bh="$bh" -v ax="$ax" -v ay="$ay" -v ah="$ah" '
+  BEGIN {
+    distance = sqrt((ax - bx) ^ 2 + (ay - by) ^ 2)
+    turn = ah - bh
+    while (turn > 3.14159265) turn -= 6.2831853
+    while (turn < -3.14159265) turn += 6.2831853
+    if (turn < 0) turn = -turn
+    printf "distance %.2f m, heading %.3f rad", distance, turn
+    exit !(distance >= 0.5 && turn >= 0.02)
+  }
+'); then
+  echo "playable-boat input probe did not respond ($result); no benchmark was recorded" >&2
+  exit 75
+fi
+echo "playable-boat input probe passed ($result); recording 60 seconds"
 exec "$root/record-playable-boat-baseline.sh" "$label"

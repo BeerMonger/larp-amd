@@ -77,9 +77,9 @@ runner has observed and lifted its pipeline input hold. The playable-boat
 trace uses the profile-local control file armed by
 `tools/arm-playable-boat-route.sh` with `LARP_INPUT_SCRIPT_RELOAD=1`; it
 changes that same virtual-pad state only after successive rendered captures
-confirm player-controlled boat motion. Do not substitute desktop keyboard
-injection, window-focus automation, fixed-time guesses, or repeated gameplay
-inputs.
+and its Kerosene position/heading input probe confirm player-controlled boat
+motion. Do not substitute desktop keyboard injection, window-focus automation,
+fixed-time guesses, or repeated gameplay inputs.
 
 Monitor the rendered game window throughout unattended testing. A quiet
 Kerosene log, stopped plugin tick line, or merely live process is not evidence

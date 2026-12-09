@@ -201,14 +201,16 @@ tools/arm-playable-boat-route.sh control
 Monitor rendered frames. Kerosene's state probe reports player speed, not
 vehicle speed, so it cannot establish that the boat is controllable. Once two
 successive rendered captures show player-controlled boat movement, start the
-route and recorder:
+route and its position/heading probe:
 
 ```bash
 tools/start-playable-boat-route.sh control
 ```
 
 This applies a one-second rightward left-stick turn, then returns to straight
-acceleration before the recorder begins.
+acceleration. It starts the recorder only if Kerosene's non-mutating before/
+after state samples show at least 0.5 m of movement and 0.02 rad of heading
+change. A subtitle-free frame alone is not playable-state evidence.
 
 The collector verifies the one exact testing-profile Wine `larp.exe` process,
 captures the actual borderless window, writes OCR sidecars only to make the
