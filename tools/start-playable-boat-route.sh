@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Begin the measured route only after visual inspection indicates that the boat
 # is under player control. It verifies that conclusion with the existing
-# non-mutating Kerosene state probe around a one-second runner-native right
-# turn before it starts the fixed 60-second recorder. It never sends desktop
+# non-mutating Kerosene state probe around a gentle half-second runner-native
+# right turn before it starts the fixed 60-second recorder. It never sends desktop
 # input.
 set -euo pipefail
 
@@ -49,8 +49,8 @@ state_probe() {
 
 before=$(state_probe "$root/kerosene-lab-boat-probe-before.run" boat-probe-before)
 install_route "$root/boat-route-turn-right.input"
-echo 'right turn started for one second'
-sleep 1
+echo 'gentle right turn started for 0.5 seconds'
+sleep 0.5
 install_route "$root/boat-route-straight.input"
 after=$(state_probe "$root/kerosene-lab-boat-probe-after.run" boat-probe-after)
 

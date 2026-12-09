@@ -207,7 +207,8 @@ route and its position/heading probe:
 tools/start-playable-boat-route.sh control
 ```
 
-This applies a one-second rightward left-stick turn, then returns to straight
+This applies a gentle 0.5-second rightward left-stick turn (a roughly
+20-degree route correction in intent), then returns to straight
 acceleration. It starts the recorder only if Kerosene's non-mutating before/
 after state samples show at least 0.5 m of movement and 0.02 rad of heading
 change. A subtitle-free frame alone is not playable-state evidence.
