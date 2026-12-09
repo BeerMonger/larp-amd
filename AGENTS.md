@@ -121,7 +121,8 @@ experimental changes.
 
 ## Faugus runtime profiles
 
-Maintain exactly two fork runtime profiles, mirroring the repository lanes:
+Maintain exactly two standing fork runtime profiles, mirroring the repository
+lanes:
 
 - `testing` is the one profile for the artifact built from the fork's
   `testing` branch. Rebuild or replace this profile in place for each
@@ -132,3 +133,9 @@ Maintain exactly two fork runtime profiles, mirroring the repository lanes:
 Preserve the save data when rebuilding either profile. Record acceptance and
 promotion in the decision log; the profile name is not a separate decision-log
 row.
+
+Create an additional runtime profile only when the user explicitly requests a
+named control for an A/B comparison. Make it an isolated clone of the stated
+artifact and prefix, document its exact source artifact and purpose in the
+Faugus environment record, and do not use it as an experimental lane. Remove
+or reconcile it after the comparison; all normal work remains in `testing`.

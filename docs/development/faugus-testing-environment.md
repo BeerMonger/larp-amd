@@ -20,6 +20,23 @@ The Faugus configuration is stored at
 complete cumulative test stack; consult the decision log for the authoritative
 PR list.
 
+### Temporary A/B control
+
+At the user's explicit request, a third, isolated profile exists only for the
+pre-#4258 comparison:
+
+| Field | Value |
+|---|---|
+| Game ID | `gta-vi-larp-amd-fork-pre4258-control` |
+| Runtime directory / prefix | `/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-pre4258-control` |
+| Executable | Preserved `v4.6.2-testing.2` (`eb9561bca052…`) |
+| Purpose | Same profile state, save, settings, cache, runner, and telemetry contract as `testing`, without LarpCity #4258. |
+
+It is a control only: do not deploy new testing artifacts there. Its FSR and
+frame-time paths point inside the cloned directory, so it cannot overwrite the
+normal testing telemetry. Remove or reconcile this clone when the A/B is
+complete.
+
 ## Required environment
 
 ```text
