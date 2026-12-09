@@ -66,10 +66,10 @@ average, low, high, VRAM, game RAM, time played, crashes, and an in-world
 overlay screenshot. Discard cold-cache runs.
 
 PortWatch publishes no automated route or input trace. Do not describe a local
-driver as a PortWatch benchmark or invent one to fill that gap. The runner
-input script is only the minimum bootstrap needed to reach the world; record
-any local scene sequence separately. Kerosene is diagnostic-only and cannot
-substitute for normal play.
+driver as a PortWatch benchmark or invent one to fill that gap. Use the runner
+input script for bootstrap and, only after it is documented here and in the
+test playbook, for a fixed local A/B route. Record that scene sequence
+separately. Kerosene is diagnostic-only and cannot substitute for normal play.
 
 For unattended testing, use the runner-native virtual-pad driver at
 `tools/account-picker-after-pipeline.input` via `LARP_INPUT_SCRIPT`. Its

@@ -178,28 +178,34 @@ VRAM. Capture it only after the sample has run for at least one minute, and
 retain the screenshot with the tested artifact. This supplies comparable local
 tail-latency evidence without representing itself as a PortWatch raw capture.
 
-### Fixed local A/B trace
+### Fixed local playable-boat A/B trace
 
 PortWatch does not publish an automated route or input trace. Therefore use
 its settings and evidence rules as the standard, but do not claim a local
 scripted trace is a PortWatch benchmark. The fork's reproducible local gate is
-a 140-second, no-input capture of the rendered boat cutscene using the same
-`testing` save state, FG off, FSR Quality, and the F9 overlay. It samples at
-0, 35, 70, 105, and 140 seconds from visible boat-scene entry. This covers the
-cutscene's later streaming without adding synthetic movement or input.
+60 seconds of player-controlled boat movement using the same `testing` save
+state, FG off, FSR Quality, and the F9 overlay. The runner-native route holds
+RT and a gentle left-stick turn from its post-pipeline `ready` event. Cinematic
+sections ignore that state; boat movement begins when control is handed to the
+player, without a desktop focus or keyboard event.
 
-Once the boat scene is visibly rendering, run:
+Set the testing entry's `LARP_INPUT_SCRIPT` to the Windows-visible path for
+`tools/boat-route-after-pipeline.input`. Monitor rendered frames. Once two
+successive captures show that the boat is moving under player control, start
+the 60-second trace:
 
 ```bash
-tools/record-boat-cutscene-baseline.sh control
+tools/record-playable-boat-baseline.sh control
 ```
 
-The collector does not launch or control the game. It captures the actual
-borderless window, writes OCR sidecars only to make the overlay searchable,
-and records the executable hash, branch, commit, settings contract, sample
-timestamps, and capture paths in a per-run `metadata.txt`. Use the same
-collector and a candidate label for every A/B run. Inspect the images directly
-before drawing conclusions: OCR is an index, not visual evidence.
+The collector does not launch or control the game. It verifies the one exact
+testing-profile Wine `larp.exe` process, captures the actual borderless window,
+writes OCR sidecars only to make the overlay searchable, and records the
+executable hash, branch, commit, settings contract, sample timestamps, and
+capture paths in a per-run `metadata.txt`. At 60 seconds it terminates that
+verified process, making the trace bounded. Use the same collector and a
+candidate label for every A/B run. Inspect the images directly before drawing
+conclusions: OCR is an index, not visual evidence.
 
 ## Test evidence
 

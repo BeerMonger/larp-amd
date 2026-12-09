@@ -1,0 +1,8 @@
+# Reproducible local boat route.  `ready` is runner-native: it fires only
+# after pipeline input holding has ended. The title ignores acceleration and
+# steering while the prologue is cinematic; when boat control becomes live,
+# this produces a continuous, gently curving 60-second route without desktop
+# focus or injected keys. The recorder ends the process at route completion.
+ready press A 4000
+ready trigger r 1
+ready stick l 0.18 0
