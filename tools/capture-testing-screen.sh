@@ -7,6 +7,21 @@ set -euo pipefail
 
 profile='/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-testing'
 captures="$profile/control-artifacts/window-captures"
+
+case "${1:-}" in
+  "") ;;
+  --output-dir)
+    [ "${2:-}" ] || { echo "missing directory after --output-dir" >&2; exit 64; }
+    captures=$2
+    shift 2
+    ;;
+  *)
+    echo "usage: $0 [--output-dir DIRECTORY]" >&2
+    exit 64
+    ;;
+esac
+[ "$#" -eq 0 ] || { echo "usage: $0 [--output-dir DIRECTORY]" >&2; exit 64; }
+
 mkdir -p "$captures"
 shot="$captures/$(date +%Y%m%d-%H%M%S).png"
 

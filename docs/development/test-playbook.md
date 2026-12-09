@@ -178,6 +178,29 @@ VRAM. Capture it only after the sample has run for at least one minute, and
 retain the screenshot with the tested artifact. This supplies comparable local
 tail-latency evidence without representing itself as a PortWatch raw capture.
 
+### Fixed local A/B trace
+
+PortWatch does not publish an automated route or input trace. Therefore use
+its settings and evidence rules as the standard, but do not claim a local
+scripted trace is a PortWatch benchmark. The fork's reproducible local gate is
+a 140-second, no-input capture of the rendered boat cutscene using the same
+`testing` save state, FG off, FSR Quality, and the F9 overlay. It samples at
+0, 35, 70, 105, and 140 seconds from visible boat-scene entry. This covers the
+cutscene's later streaming without adding synthetic movement or input.
+
+Once the boat scene is visibly rendering, run:
+
+```bash
+tools/record-boat-cutscene-baseline.sh control
+```
+
+The collector does not launch or control the game. It captures the actual
+borderless window, writes OCR sidecars only to make the overlay searchable,
+and records the executable hash, branch, commit, settings contract, sample
+timestamps, and capture paths in a per-run `metadata.txt`. Use the same
+collector and a candidate label for every A/B run. Inspect the images directly
+before drawing conclusions: OCR is an index, not visual evidence.
+
 ## Test evidence
 
 Keep the test window borderless and the runner F9 overlay enabled. Capture
