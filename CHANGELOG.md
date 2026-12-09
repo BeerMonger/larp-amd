@@ -9,6 +9,13 @@ promoted to `main` receives the corresponding normal release number.
 
 ## [Unreleased]
 
+## [4.6.2-testing.3] – 2026-12-09
+
+### Testing
+- Ported LarpCity/larp #4258: parallel texture-detiling workers with
+  tail-first work stealing, reducing streaming-path frame-time spikes without
+  changing shader or pipeline caches.
+
 ## [4.6.2-testing.2] – 2026-12-09
 
 ### Testing
