@@ -192,15 +192,23 @@ player, without a desktop focus or keyboard event.
 Set the testing entry's `LARP_INPUT_SCRIPT` to the Windows-visible profile
 path `Z:\\home\\generic\\Games\\Grand Theft Auto VI\\larp-amd-fork-testing\\control-artifacts\\boat-route.active.input`.
 Set `LARP_INPUT_SCRIPT_RELOAD=1` in that testing entry only.
-Before launch, start the arm helper in a separate shell; it seeds the existing
-virtual-pad script with post-pipeline acceleration, waits for Kerosene's
-non-mutating state probe to report at least 5 m/s, applies a one-second,
-rightward left-stick turn, returns to straight acceleration, and starts the
-recorder itself:
+Before launch, seed the profile-local virtual-pad file:
 
 ```bash
 tools/arm-playable-boat-route.sh control
 ```
+
+Monitor rendered frames. Kerosene's state probe reports player speed, not
+vehicle speed, so it cannot establish that the boat is controllable. Once two
+successive rendered captures show player-controlled boat movement, start the
+route and recorder:
+
+```bash
+tools/start-playable-boat-route.sh control
+```
+
+This applies a one-second rightward left-stick turn, then returns to straight
+acceleration before the recorder begins.
 
 The collector verifies the one exact testing-profile Wine `larp.exe` process,
 captures the actual borderless window, writes OCR sidecars only to make the

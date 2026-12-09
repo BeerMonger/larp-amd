@@ -217,7 +217,7 @@ struct Scripted {
 impl Scripted {
     /// Replaces only the script-owned part of the virtual pad when the named
     /// file was atomically updated.  This lets a test coordinator change a
-    /// documented route at a game-state boundary without desktop injection.
+    /// documented route boundary without desktop injection.
     fn reload_if_changed(&mut self, now: Instant) {
         if !self.reload {
             return;
