@@ -23,7 +23,16 @@ esac
 [ "$#" -eq 0 ] || { echo "usage: $0 [--output-dir DIRECTORY]" >&2; exit 64; }
 
 mkdir -p "$captures"
-shot="$captures/$(date +%Y%m%d-%H%M%S).png"
+shot="$captures/$(date +%Y%m%d-%H%M%S)-$$-$RANDOM.png"
 
 spectacle --fullscreen --background --nonotify --output "$shot"
-printf '%s\n' "$shot"
+for _ in {1..25}; do
+  if [ -s "$shot" ]; then
+    printf '%s\n' "$shot"
+    exit 0
+  fi
+  sleep 0.2
+done
+
+echo "Spectacle did not produce a rendered capture: $shot" >&2
+exit 74
