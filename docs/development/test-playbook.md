@@ -62,19 +62,21 @@ Use the Series S game invocation:
 run "Z:\\home\\generic\\Games\\Grand Theft Auto VI\\game\\game_scarlett_master.exe" --execute --console series-s -- -skipToIIS
 ```
 
-The testing entry must keep a valid Windows-visible FSR directory and the
-runner-native bootstrap script:
+The normal testing entry must keep a valid Windows-visible FSR directory:
 
 ```text
 LARP_BORDERLESS=on
 LARP_PERF_OVERLAY=1
-LARP_INPUT_SCRIPT='Z:\\home\\generic\\Documents\\Codex\\2026-12-07\\ada\\larp-amd\\tools\\account-picker-after-pipeline.input'
+LARP_FSR_FG_PROXY=1
+LARP_STACKS_AT_KILL=1
 LARP_FSR_PATH='Z:\\home\\generic\\Games\\Grand Theft Auto VI\\larp-amd-fork-testing\\bin\\fsr'
 ```
 
 `LARP_FSR_PATH` is required: a missing or wrong path produces malformed DXIL
 translation failures and dropped draws. Do not set `PROTON_FSR4_UPGRADE`;
-OptiScaler owns the optional FSR 4 replacement.
+OptiScaler owns the optional FSR 4 replacement. Do not put
+`LARP_INPUT_SCRIPT` in this normal contract: it is reserved for an unattended
+test and would interfere with manual controls.
 
 For an FSR frame-generation visual/stability run, additionally set:
 
@@ -88,7 +90,8 @@ PortWatch requires frame generation off.
 
 ## Runner-native startup
 
-`LARP_INPUT_SCRIPT` is the established runner virtual-pad mechanism. Pipeline
+`LARP_INPUT_SCRIPT` is the established runner virtual-pad mechanism for an
+**unattended** startup only. Pipeline
 compilation deliberately blocks all title input, so a fixed-time or
 desktop-injected Enter/A press can be discarded. The fork adds a `ready`
 trigger to that existing mechanism. It fires after the runner has observed
@@ -102,9 +105,11 @@ ready press A 4000
 
 This sends one virtual-pad A hold, independent of desktop focus and compile
 duration. It introduces no steering, acceleration, scene skip, or other
-gameplay input. A successful bootstrap is: pipeline counter finishes, the
-Account Picker disappears, and the first scene renders. Do not substitute
-keyboard injection, focus automation, a clock delay, or repeated inputs.
+gameplay input. Remove the variable after that unattended run: manual
+acceptance uses native keyboard/gamepad input. A successful bootstrap is:
+pipeline counter finishes, the Account Picker disappears, and the first scene
+renders. Do not substitute keyboard injection, focus automation, a clock
+delay, or repeated inputs.
 
 ## Kerosene readiness and streaming checks
 
@@ -189,9 +194,11 @@ RT and a gentle left-stick turn from its post-pipeline `ready` event. Cinematic
 sections ignore that state; boat movement begins when control is handed to the
 player, without a desktop focus or keyboard event.
 
-Set the testing entry's `LARP_INPUT_SCRIPT` to the Windows-visible profile
-path `Z:\\home\\generic\\Games\\Grand Theft Auto VI\\larp-amd-fork-testing\\control-artifacts\\boat-route.active.input`.
-Set `LARP_INPUT_SCRIPT_RELOAD=1` in that testing entry only.
+For an unattended route only, temporarily add `LARP_INPUT_SCRIPT` with the
+Windows-visible profile path
+`Z:\\home\\generic\\Games\\Grand Theft Auto VI\\larp-amd-fork-testing\\control-artifacts\\boat-route.active.input`,
+and `LARP_INPUT_SCRIPT_RELOAD=1`. Keep both absent from the normal testing
+entry so manual keyboard and gamepad acceptance retain their native controls.
 Before launch, seed the profile-local virtual-pad file:
 
 ```bash

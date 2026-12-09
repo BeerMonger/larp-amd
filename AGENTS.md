@@ -82,9 +82,10 @@ input script for bootstrap and, only after it is documented here and in the
 test playbook, for a fixed local A/B route. Record that scene sequence
 separately. Kerosene is diagnostic-only and cannot substitute for normal play.
 
-For unattended testing, use the runner-native virtual-pad driver via
-`LARP_INPUT_SCRIPT`. Its `ready press A 4000` bootstrap runs only after the
-runner has observed and lifted its pipeline input hold. The playable-boat
+For unattended testing only, use the runner-native virtual-pad driver via
+`LARP_INPUT_SCRIPT`, and remove it from the normal Faugus entry afterwards.
+Its `ready press A 4000` bootstrap runs only after the runner has observed and
+lifted its pipeline input hold. The playable-boat
 trace uses the profile-local control file armed by
 `tools/arm-playable-boat-route.sh` with `LARP_INPUT_SCRIPT_RELOAD=1` and
 `tools/watch-boat-handoff.sh`. It changes that same virtual-pad state only

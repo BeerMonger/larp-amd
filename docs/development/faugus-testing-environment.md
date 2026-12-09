@@ -27,8 +27,6 @@ LARP_BORDERLESS=on
 LARP_PERF_OVERLAY=1
 LARP_FSR_FG_PROXY=1
 LARP_STACKS_AT_KILL=1
-LARP_INPUT_SCRIPT_RELOAD=1
-LARP_INPUT_SCRIPT='Z:\home\generic\Games\Grand Theft Auto VI\larp-amd-fork-testing\control-artifacts\boat-route.active.input'
 LARP_FSR_PATH='Z:\home\generic\Games\Grand Theft Auto VI\larp-amd-fork-testing\bin\fsr'
 ```
 
@@ -80,10 +78,14 @@ environment variable above.
 
 ## Runner-native input
 
-`LARP_INPUT_SCRIPT` is a runner virtual gamepad, not desktop automation. The
-fork's `ready` action waits for the runner's pipeline-input hold to lift before
-sending `A`; this is the reliable way to pass the post-compilation Account
-Picker without depending on window focus or a guessed delay.
+`LARP_INPUT_SCRIPT` is a runner virtual gamepad, not desktop automation. It
+is **not** part of the normal testing Faugus entry: manual keyboard and
+gamepad acceptance must remain unmodified. For an unattended route only, add
+both `LARP_INPUT_SCRIPT_RELOAD=1` and the profile-local script path for that
+one launch. The fork's `ready` action waits for the runner's pipeline-input
+hold to lift before sending `A`; this is the reliable way to pass the
+post-compilation Account Picker without depending on window focus or a guessed
+delay.
 
 The profile-local route is prepared before a test launch:
 
@@ -104,8 +106,10 @@ There are two distinct checks:
 
 1. **Launch smoke check.** Start the testing Faugus entry, let pipeline
    compilation finish, and confirm the Account Picker and first rendered scene
-   via the virtual-pad bootstrap. This establishes that the newly deployed
-   binary is still runnable; it is not acceptance performance evidence.
+   with native input. Use the virtual-pad bootstrap only when deliberately
+   running an unattended smoke check, and remove it before manual acceptance.
+   This establishes that the newly deployed binary is still runnable; it is
+   not acceptance performance evidence.
 2. **Local playable-boat trace.** With the same save, FSR Quality, 3840×2160
    output, frame generation off, and the F9 overlay enabled, collect the
    bounded 60-second route. Retain the rendered captures and artifact hash.
