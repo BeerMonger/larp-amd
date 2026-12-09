@@ -3,6 +3,31 @@
 Changes of this fork (`iceboerg00/larp-amd`) on top of [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+Fork releases after the `amd-4.6.1` base use Semantic Versioning. Local
+testing snapshots use an explicit `-testing.N` prerelease; only accepted work
+promoted to `main` receives the corresponding normal release number.
+
+## [Unreleased]
+
+## [4.6.2-testing.1] – 2026-12-09
+
+### Testing
+- Ported the native-64-lane partial-active-mask correction from
+  LarpCity/larp #183 as larp-amd #842, including its cached-compute coupling.
+- Included larp-amd #733's facial-animation workspace preservation and #106's
+  allocation/descriptor fixes while retaining the 4.6.1 shadow-eviction guard.
+- Included larp-amd #571 / LarpCity #1549 for bounded DirectStorage staging
+  fairness, #375 / LarpCity #1576 for the slot-free queue rescan, and a local
+  port of LarpCity #3951 for reusable DirectStorage archive handles.
+- Established separate stable and testing Faugus profiles. The testing launch
+  contract uses `LARP_FSR_FG_PROXY=1`, borderless mode, the runner overlay,
+  and the profile-local FSR path.
+
+### Testing infrastructure
+- Added a profile-local runner-native input route, rendered-frame capture
+  validation, and bounded 60-second boat-scene trace collection for local
+  performance comparisons.
+
 ## [2026.12.06-amd-4.3-test1] – 2026-12-06 (pre-release)
 
 Test build for AMD Radeon RX 6000 (RDNA 2), on top of 2026.12.05-amd-4.2. Shader recompile: yes.

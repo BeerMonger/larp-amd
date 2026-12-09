@@ -52,6 +52,12 @@ in the decision log. The decision log records included PRs and equivalent
 upstream work; the playbook records profile setup, launch settings, bootstrap
 input, and measurement procedure.
 
+`CHANGELOG.md` is also a required target document. Use an explicit SemVer
+`-testing.N` prerelease tag for each local testing snapshot; when an accepted
+increment is promoted to `main`, assign the corresponding normal Semantic
+Version number and move its user-visible changes into that release. Do not
+make a GitHub Release for local tests.
+
 ## Acceptance benchmark
 
 The operational details live in
