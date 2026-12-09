@@ -9,6 +9,12 @@ promoted to `main` receives the corresponding normal release number.
 
 ## [Unreleased]
 
+## [4.6.2-testing.2] – 2026-12-09
+
+### Testing
+- Included larp-amd #832: GPU-upload fed graphics heap, whole streamed geometry buffers, earlier copy-fence submission, and accompanying barrier/root-view correctness fixes.
+- Restored the test-only #842 compatibility helpers required by #832 on the cumulative testing branch.
+
 ## [4.6.2-testing.1] – 2026-12-09
 
 ### Testing

@@ -52,6 +52,11 @@ in the decision log. The decision log records included PRs and equivalent
 upstream work; the playbook records profile setup, launch settings, bootstrap
 input, and measurement procedure.
 
+`docs/development/faugus-testing-environment.md` is also required whenever a
+testing-profile launch contract, runner, prefix, environment variable, or
+internal settings change. Keep it limited to reproducible local environment
+facts; record PR inclusion and acceptance only in the decision log.
+
 `CHANGELOG.md` is also a required target document. Use an explicit SemVer
 `-testing.N` prerelease tag for each local testing snapshot; when an accepted
 increment is promoted to `main`, assign the corresponding normal Semantic
