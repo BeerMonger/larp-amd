@@ -14,6 +14,7 @@ upstream PR state.
 | [larp-amd #97](https://github.com/iceboerg00/larp-amd/pull/97) | [larp-amd #97](https://github.com/iceboerg00/larp-amd/pull/97) | Newer equivalent retained | 4.6.1 already normalizes placed SRV/UAV padding. | Accepted | Yes | Open [#97](https://github.com/iceboerg00/larp-amd/pull/97) |
 | [larp-amd #571](https://github.com/iceboerg00/larp-amd/pull/571) | [LarpCity/larp #1549](https://github.com/larpcity/larp/pull/1549) | Included | Bounds DirectStorage head-of-line bypasses; its local fixture now models buffered reads. | Testing | No | Open [#571](https://github.com/iceboerg00/larp-amd/pull/571) |
 | [larp-amd #375](https://github.com/iceboerg00/larp-amd/pull/375) | [LarpCity/larp #1576](https://github.com/larpcity/larp/pull/1576) | Included | Removes the driven-frame slot-free queue rescan and double lock. | Testing | No | Open [#375](https://github.com/iceboerg00/larp-amd/pull/375) |
+| [fork testing commit `b90dea0`](https://github.com/BeerMonger/larp-amd/commit/b90dea0b2be5bee3e06e2eac45e10ea395f6f276) | [LarpCity/larp #3951](https://github.com/larpcity/larp/pull/3951) | Included | Gives each DirectStorage worker a reusable archive handle on known non-seeking drives; keeps the serial fallback on seek/unknown/reopen failure. | Testing | No | Not submitted |
 
 ## Entry template
 
