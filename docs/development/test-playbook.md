@@ -123,6 +123,25 @@ probe, and succeeds only when `ViceHook.log` reports an alive, visible player.
 It does not move the player or alter the save. This is a startup/readiness
 check, not a performance benchmark.
 
+Do not infer that the title is frozen from a stopped Kerosene `script ticks`
+line, a quiet log, or a live process alone. Those are not render-progress
+signals. For every unattended run, capture the actual game window at launch,
+after world entry, and at regular intervals thereafter; inspect the rendered
+scene and compare successive captures before classifying a run as stalled.
+Only an exit/crash record or no rendered progress across those samples is a
+failure.
+
+Use the no-input capture helper while the borderless testing game is in the
+foreground:
+
+```bash
+tools/capture-testing-screen.sh
+```
+
+It stores a full rendered-desktop PNG under the testing profile's
+`control-artifacts/window-captures/`; inspect the images directly. It does not
+focus, move, or inject input into the game.
+
 `tools/arm-kerosene-lab.sh --nature` arms Kerosene's existing `tpcheck nature`
 streaming pass only after the same readiness check. It teleports through its
 landmark locations, so use it only in free roam or after an identified,

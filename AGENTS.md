@@ -70,6 +70,12 @@ first scene is rendering before collecting telemetry. Do not substitute
 desktop keyboard injection, window-focus automation, fixed-time guesses, or
 repeated gameplay inputs.
 
+Monitor the rendered game window throughout unattended testing. A quiet
+Kerosene log, stopped plugin tick line, or merely live process is not evidence
+of a freeze. Capture and inspect successive rendered frames; classify a run
+as stalled only after no visual progress across samples, or after an actual
+exit/crash record.
+
 ## Decision log
 
 `docs/development/decision-log.md` is a concise historical record of included
