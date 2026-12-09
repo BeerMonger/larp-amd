@@ -71,13 +71,14 @@ input script for bootstrap and, only after it is documented here and in the
 test playbook, for a fixed local A/B route. Record that scene sequence
 separately. Kerosene is diagnostic-only and cannot substitute for normal play.
 
-For unattended testing, use the runner-native virtual-pad driver at
-`tools/account-picker-after-pipeline.input` via `LARP_INPUT_SCRIPT`. Its
-`ready press A 4000` step runs only after the runner has observed and lifted
-its pipeline input hold. Confirm that the Account Picker disappears and the
-first scene is rendering before collecting telemetry. Do not substitute
-desktop keyboard injection, window-focus automation, fixed-time guesses, or
-repeated gameplay inputs.
+For unattended testing, use the runner-native virtual-pad driver via
+`LARP_INPUT_SCRIPT`. Its `ready press A 4000` bootstrap runs only after the
+runner has observed and lifted its pipeline input hold. The playable-boat
+trace uses the profile-local control file armed by
+`tools/arm-playable-boat-route.sh` with `LARP_INPUT_SCRIPT_RELOAD=1`; it
+changes that same virtual-pad state only after Kerosene reports real motion.
+Do not substitute desktop keyboard injection, window-focus automation,
+fixed-time guesses, or repeated gameplay inputs.
 
 Monitor the rendered game window throughout unattended testing. A quiet
 Kerosene log, stopped plugin tick line, or merely live process is not evidence

@@ -1,0 +1,4 @@
+# Applied by arm-playable-boat-route.sh after confirmed playable movement.
+# Right stick X is positive. Keep RT down while adding a short right turn.
+0s trigger r 1
+0s stick l 0.25 0

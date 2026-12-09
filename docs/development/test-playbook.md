@@ -189,23 +189,27 @@ RT and a gentle left-stick turn from its post-pipeline `ready` event. Cinematic
 sections ignore that state; boat movement begins when control is handed to the
 player, without a desktop focus or keyboard event.
 
-Set the testing entry's `LARP_INPUT_SCRIPT` to the Windows-visible path for
-`tools/boat-route-after-pipeline.input`. Monitor rendered frames. Once two
-successive captures show that the boat is moving under player control, start
-the 60-second trace:
+Set the testing entry's `LARP_INPUT_SCRIPT` to the Windows-visible profile
+path `Z:\\home\\generic\\Games\\Grand Theft Auto VI\\larp-amd-fork-testing\\control-artifacts\\boat-route.active.input`.
+Set `LARP_INPUT_SCRIPT_RELOAD=1` in that testing entry only.
+Before launch, start the arm helper in a separate shell; it seeds the existing
+virtual-pad script with post-pipeline acceleration, waits for Kerosene's
+non-mutating state probe to report at least 5 m/s, applies a one-second,
+rightward left-stick turn, returns to straight acceleration, and starts the
+recorder itself:
 
 ```bash
-tools/record-playable-boat-baseline.sh control
+tools/arm-playable-boat-route.sh control
 ```
 
-The collector does not launch or control the game. It verifies the one exact
-testing-profile Wine `larp.exe` process, captures the actual borderless window,
-writes OCR sidecars only to make the overlay searchable, and records the
-executable hash, branch, commit, settings contract, sample timestamps, and
-capture paths in a per-run `metadata.txt`. At 60 seconds it terminates that
-verified process, making the trace bounded. Use the same collector and a
-candidate label for every A/B run. Inspect the images directly before drawing
-conclusions: OCR is an index, not visual evidence.
+The collector verifies the one exact testing-profile Wine `larp.exe` process,
+captures the actual borderless window, writes OCR sidecars only to make the
+overlay searchable, and records the executable hash, branch, commit, settings
+contract, sample timestamps, and capture paths in a per-run `metadata.txt`.
+At 60 seconds it terminates that verified process, making the trace bounded.
+Use the same arm helper and a candidate label for every A/B run. Inspect the
+images directly before drawing conclusions: OCR is an index, not visual
+evidence.
 
 ## Test evidence
 

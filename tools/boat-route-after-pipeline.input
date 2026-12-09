@@ -1,8 +1,7 @@
-# Reproducible local boat route.  `ready` is runner-native: it fires only
-# after pipeline input holding has ended. The title ignores acceleration and
-# steering while the prologue is cinematic; when boat control becomes live,
-# this produces a continuous, gently curving 60-second route without desktop
-# focus or injected keys. The recorder ends the process at route completion.
+# Seed for the profile-local playable-boat route. `ready` is runner-native: it
+# fires only after pipeline input holding has ended. The title ignores the
+# trigger while the prologue is cinematic; it starts straight acceleration as
+# soon as boat control is live. The arm helper then applies a brief right turn
+# and returns to straight acceleration after Kerosene reports real movement.
 ready press A 4000
 ready trigger r 1
-ready stick l 0.18 0

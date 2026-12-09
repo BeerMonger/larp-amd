@@ -91,3 +91,10 @@ ready press A 4000
 lifted its own pipeline input hold. The four-second press gives the title a
 clean post-hold A edge without adding movement or scene-skipping input. Point
 `LARP_INPUT_SCRIPT` at a UTF-8 text file containing that line.
+
+For the fork's documented local playable-boat A/B trace,
+`LARP_INPUT_SCRIPT_RELOAD=1` permits the same virtual-pad file to be atomically
+replaced while the title runs. The runner checks its metadata at most four
+times a second and applies a valid replacement as the new script-owned pad
+state. This is reserved for the profile-local route armed by
+`tools/arm-playable-boat-route.sh`; it is not desktop input injection.

@@ -24,7 +24,7 @@
 //! poll happen in file order. A bad line refuses the whole script.
 
 use std::fmt;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use super::{
     A, B, DOWN, LEFT, LEFT_SHOULDER, LEFT_STICK, MENU, PadState, RIGHT, RIGHT_SHOULDER,
@@ -49,6 +49,10 @@ const BUTTONS: [(&str, u32); 14] = [
 ];
 
 const PRESS: Duration = Duration::from_millis(150);
+/// A control file is only reread for an explicit local test route, and never
+/// more often than this.  A metadata probe here is off the title's rendering
+/// thread and avoids an input-file read for every pad poll.
+const RELOAD_CHECK: Duration = Duration::from_millis(250);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum When {
@@ -191,6 +195,10 @@ mod tests {
 /// The host's input with the script's pad on host slot 0.
 struct Scripted {
     host: Box<dyn Source>,
+    reload: bool,
+    path: std::path::PathBuf,
+    changed: Option<SystemTime>,
+    checked: Instant,
     started: Instant,
     /// Steps still to happen, in file order.
     pending: Vec<Step>,
@@ -207,10 +215,55 @@ struct Scripted {
 }
 
 impl Scripted {
+    /// Replaces only the script-owned part of the virtual pad when the named
+    /// file was atomically updated.  This lets a test coordinator change a
+    /// documented route at a game-state boundary without desktop injection.
+    fn reload_if_changed(&mut self, now: Instant) {
+        if !self.reload {
+            return;
+        }
+        if now.duration_since(self.checked) < RELOAD_CHECK {
+            return;
+        }
+        self.checked = now;
+        let changed = match std::fs::metadata(&self.path).and_then(|m| m.modified()) {
+            Ok(changed) => changed,
+            Err(e) => {
+                tracing::warn!(path = %self.path.display(), %e, "input script: reload metadata not read; keeping current route");
+                return;
+            }
+        };
+        if Some(changed) == self.changed {
+            return;
+        }
+        let text = match std::fs::read_to_string(&self.path) {
+            Ok(text) => text,
+            Err(e) => {
+                tracing::warn!(path = %self.path.display(), %e, "input script: reload not read; keeping current route");
+                return;
+            }
+        };
+        let steps = match parse(&text) {
+            Ok(steps) => steps,
+            Err((line, e)) => {
+                tracing::warn!(path = %self.path.display(), line, "input script: reload refused; keeping current route: {e}");
+                return;
+            }
+        };
+        self.changed = Some(changed);
+        self.pending = steps;
+        self.buttons = 0;
+        self.releases.clear();
+        self.sticks = [None; 2];
+        self.triggers = [None; 2];
+        tracing::info!(path = %self.path.display(), steps = self.pending.len(), "input script: route reloaded");
+    }
+
     /// Brings the script up to now: releases first, so a press made in this
     /// poll is seen down by at least one reading.
     fn advance(&mut self) {
         let now = Instant::now();
+        self.reload_if_changed(now);
         let holding_input = larp_gpu::pipeline::holding_input();
         self.saw_input_hold |= holding_input;
         if self.saw_input_hold && !holding_input && !self.input_ready {
@@ -340,6 +393,19 @@ pub(super) fn wrap(host: Box<dyn Source>) -> Box<dyn Source> {
         return host;
     };
     let path = std::path::PathBuf::from(path);
+    let reload = std::env::var("LARP_INPUT_SCRIPT_RELOAD")
+        .is_ok_and(|v| !matches!(v.trim(), "" | "0"));
+    let changed = if reload {
+        match std::fs::metadata(&path).and_then(|m| m.modified()) {
+            Ok(changed) => Some(changed),
+            Err(e) => {
+                tracing::warn!(path = %path.display(), %e, "input script: reload metadata not read, none is played");
+                return host;
+            }
+        }
+    } else {
+        None
+    };
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
         Err(e) => {
@@ -358,6 +424,10 @@ pub(super) fn wrap(host: Box<dyn Source>) -> Box<dyn Source> {
             );
             Box::new(Scripted {
                 host,
+                reload,
+                path,
+                changed,
+                checked: Instant::now(),
                 started,
                 pending: steps,
                 buttons: 0,
