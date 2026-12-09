@@ -349,6 +349,13 @@ const SINGLES: u32 = 1 << 17;
 /// (`super::stage`), past the single slots.
 const STAGED: u32 = 1 << 18;
 
+/// The portable view-heap limits used by the shader-manifest test. Runtime
+/// selection remains in [`probe_view_limit`], including the AMD override.
+#[cfg(test)]
+pub(crate) fn portable_view_limits() -> (u32, u32) {
+    (PORTABLE_VIEWS - 1, title_end(PORTABLE_VIEWS))
+}
+
 /// Where the title's slots end in a host view heap of
 /// `size` slots whose last one is null. The slot there is null too, what
 /// an index a shader computes into the heap past the title's reads

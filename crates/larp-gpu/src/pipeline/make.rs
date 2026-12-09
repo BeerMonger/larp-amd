@@ -2004,7 +2004,7 @@ mod tests {
         let shader = Arc::new(Shader {
             stage,
             hash: name.to_owned(),
-            container: Vec::new(),
+            container: Vec::new().into(),
             translated: OnceLock::new(),
             quad: OnceLock::new(),
         });
