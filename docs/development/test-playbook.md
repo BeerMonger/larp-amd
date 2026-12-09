@@ -17,7 +17,9 @@ Keep exactly two Faugus entries:
 The temporary `gta-vi-larp-amd-fork-pre4258-control` entry is an explicitly
 requested pre-#4258 A/B control, not a third development lane. It clones the
 testing prefix/save/cache and uses the preserved `v4.6.2-testing.2` executable;
-do not deploy new work to it.
+it adds only the same CSV recorder used by `testing`, so the A/B excludes
+LarpCity #4258 but retains comparable per-present telemetry. Do not deploy new
+work to it.
 
 Both profiles keep their own Proton prefix and save data. Never make a
 per-PR profile and never copy or clear a save to reset a test.

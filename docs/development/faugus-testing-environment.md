@@ -29,7 +29,7 @@ pre-#4258 comparison:
 |---|---|
 | Game ID | `gta-vi-larp-amd-fork-pre4258-control` |
 | Runtime directory / prefix | `/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-pre4258-control` |
-| Executable | Preserved `v4.6.2-testing.2` (`eb9561bca052…`) |
+| Executable | `v4.6.2-testing.2` source plus only the identical CSV recorder (`535a618f86df…`); the raw preserved executable is `eb9561bca052…`. |
 | Purpose | Same profile state, save, settings, cache, runner, and telemetry contract as `testing`, without LarpCity #4258. |
 
 It is a control only: do not deploy new testing artifacts there. Its FSR and
