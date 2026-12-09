@@ -69,6 +69,7 @@ LARP_BORDERLESS=on
 LARP_PERF_OVERLAY=1
 LARP_FSR_FG_PROXY=1
 LARP_STACKS_AT_KILL=1
+RUST_FRAME_TIMES='Z:\\home\\generic\\Games\\Grand Theft Auto VI\\larp-amd-fork-testing\\control-artifacts\\frame-times-latest.csv'
 LARP_FSR_PATH='Z:\\home\\generic\\Games\\Grand Theft Auto VI\\larp-amd-fork-testing\\bin\\fsr'
 ```
 
@@ -77,6 +78,21 @@ translation failures and dropped draws. Do not set `PROTON_FSR4_UPGRADE`;
 OptiScaler owns the optional FSR 4 replacement. Do not put
 `LARP_INPUT_SCRIPT` in this normal contract: it is reserved for an unattended
 test and would interfere with manual controls.
+
+`RUST_FRAME_TIMES` is the testing-only, per-present CSV recorder ported from
+larp-amd #248. It creates `frame-times-latest.csv` at each launch with
+`seconds,ms` rows, and therefore replaces the prior run's file. Archive it
+before the next launch, then summarize it with:
+
+```bash
+python3 tools/frametimes_summary.py \
+  '/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-testing/control-artifacts/frame-times-latest.csv' \
+  --skip 60
+```
+
+Use the raw CSV to compare p95/p99, 1%/0.1% lows, worst frame, and the number
+of frames above 33/50/100 ms. It records title presents, so keep frame
+generation off for formal stutter comparisons.
 
 For an FSR frame-generation visual/stability run, additionally set:
 

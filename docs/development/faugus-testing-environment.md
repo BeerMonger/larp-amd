@@ -28,6 +28,7 @@ LARP_PERF_OVERLAY=1
 LARP_FSR_FG_PROXY=1
 LARP_STACKS_AT_KILL=1
 LARP_FSR_PATH='Z:\home\generic\Games\Grand Theft Auto VI\larp-amd-fork-testing\bin\fsr'
+RUST_FRAME_TIMES='Z:\home\generic\Games\Grand Theft Auto VI\larp-amd-fork-testing\control-artifacts\frame-times-latest.csv'
 ```
 
 `LARP_FSR_PATH` is mandatory: a missing or incorrect Windows-visible path
@@ -42,6 +43,12 @@ exception—normally the title's 30-second watchdog kill—the loader dumps the
 other threads' stacks once. This identifies what the frame loop was waiting
 on. It does not prevent the title from exiting, fix a hang, or alter VRAM or
 frame-time behavior; retain it only in the testing environment.
+
+`RUST_FRAME_TIMES` records one row for every presented title frame as
+`seconds,ms`. It overwrites `frame-times-latest.csv` at launch, so archive that
+file after each measured run before starting the next one. This observes title
+frames rather than generated frames; use frame generation off for comparable
+stutter data.
 
 ## Internal configuration
 
@@ -116,6 +123,15 @@ There are two distinct checks:
    Record average FPS/frame time, rolling 1% and 0.1% lows, longest frame,
    VRAM/RAM, crashes, and visible stutters. Inspect rendered images directly;
    OCR is indexing only.
+
+   After the route, summarize the raw frame-time capture (dropping loading
+   time where appropriate):
+
+   ```bash
+   python3 tools/frametimes_summary.py \
+     '/home/generic/Games/Grand Theft Auto VI/larp-amd-fork-testing/control-artifacts/frame-times-latest.csv' \
+     --skip 60
+   ```
 
 The boat trace is a local reproducible A/B probe, **not** a PortWatch
 benchmark. For a PortWatch-comparable result, follow the full settings and

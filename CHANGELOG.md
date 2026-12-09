@@ -9,6 +9,12 @@ promoted to `main` receives the corresponding normal release number.
 
 ## [Unreleased]
 
+## [4.6.2-testing.4] – 2026-12-09
+
+### Testing infrastructure
+- Ported the frame-time CSV recorder and summary utility from larp-amd #248,
+  without its unrelated heap-dedup or thread-priority changes.
+
 ## [4.6.2-testing.3] – 2026-12-09
 
 ### Testing
