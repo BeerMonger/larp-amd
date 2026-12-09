@@ -171,13 +171,22 @@ Linux machine currently has MangoHud, which is useful for the overlay and
 process-memory reading but is not one of the Lab's accepted capture formats;
 do not relabel a MangoHud log as a PortWatch frame-time log.
 
+For local acceptance work, use the runner's F9 performance overlay as the
+first frame-pacing signal. Its rolling one-minute sample reports 1% low, 0.1%
+low, and longest-frame values, alongside live and average frame time, RAM, and
+VRAM. Capture it only after the sample has run for at least one minute, and
+retain the screenshot with the tested artifact. This supplies comparable local
+tail-latency evidence without representing itself as a PortWatch raw capture.
+
 ## Test evidence
 
 Keep the test window borderless and the runner F9 overlay enabled. Capture
-the raw frame-time file, a 4K in-world screenshot, the tested commit, exact
-profile (`testing` or `stable`), settings, and runtime log together. Report
-median/average frame time plus 1% and 0.1% low FPS for local regression work;
-the PortWatch submission values remain average, lowest, and highest FPS.
+the raw frame-time file where available, a 4K in-world overlay screenshot
+after its one-minute sample has matured, the tested commit, exact profile
+(`testing` or `stable`), settings, and runtime log together. Report
+median/average frame time plus the overlay's 1% and 0.1% low FPS and longest
+frame for local regression work; the PortWatch submission values remain
+average, lowest, and highest FPS.
 
 The current verified implementation result is limited to startup reliability:
 the virtual-pad `ready` step advanced through the Account Picker and rendered
