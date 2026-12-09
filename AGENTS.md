@@ -2,6 +2,15 @@
 
 This repository uses an upstream-first, cumulative integration workflow.
 
+## Autonomous continuity
+
+Once an agentic investigation is underway, continue toward its stated goal
+without pausing for routine status reports, documentation updates, commits, or
+individual test results. Treat those as non-blocking work and continue to the
+next evidence-based step. Pause only when the user explicitly asks to pause,
+when new authority or a material decision is required, or when progress is
+genuinely blocked.
+
 ## Priority 0: stutter elimination
 
 Work methodically toward removing stutter. Start from an existing upstream
