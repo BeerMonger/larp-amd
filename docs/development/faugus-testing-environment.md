@@ -39,6 +39,12 @@ causes malformed-DXIL translation failures and dropped draws. Do **not** add
 `LARP_FSR_FG_PROXY=1` is retained as the known workaround for the FSR frame
 generation full-screen flicker. It does not force frame generation on.
 
+`LARP_STACKS_AT_KILL=1` is diagnostic-only. On the first fatal write-to-null
+exception—normally the title's 30-second watchdog kill—the loader dumps the
+other threads' stacks once. This identifies what the frame loop was waiting
+on. It does not prevent the title from exiting, fix a hang, or alter VRAM or
+frame-time behavior; retain it only in the testing environment.
+
 ## Internal configuration
 
 The profile-local files are:
