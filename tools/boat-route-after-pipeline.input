@@ -1,7 +1,8 @@
 # Seed for the profile-local playable-boat route. `ready` is runner-native: it
-# fires only after pipeline input holding has ended. The title ignores the
-# trigger while the prologue is cinematic; it starts straight acceleration as
-# soon as boat control is live. The arm helper then applies a brief right turn
-# and returns to straight acceleration after Kerosene reports real movement.
+# fires only after pipeline input holding has ended. The title ignores the pad
+# while the prologue is cinematic. At the playable handoff, the held throttle
+# and rightward left-stick correction start together; the rendered-frame
+# watcher replaces this with the straight route after about 20 degrees.
 ready press A 4000
 ready trigger r 1
+ready stick l 0.60 0

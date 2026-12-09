@@ -1,4 +1,5 @@
 # Applied by arm-playable-boat-route.sh after confirmed playable movement.
-# Left-stick X is positive. Keep RT down while adding a gentle right turn.
+# Left-stick X is positive. Keep RT down while the route helper samples a
+# bounded, measured right correction.
 0s trigger r 1
-0s stick l 0.15 0
+0s stick l 0.60 0

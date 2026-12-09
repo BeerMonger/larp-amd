@@ -199,19 +199,19 @@ tools/arm-playable-boat-route.sh control
 ```
 
 Monitor rendered frames. Kerosene's state probe reports player speed, not
-vehicle speed, so it cannot establish that the boat is controllable. Once two
-successive rendered captures show player-controlled boat movement, start the
-route and its position/heading probe:
+vehicle speed, so it cannot establish that the boat is controllable. Start the
+rendered-frame handoff watcher immediately after Faugus launches:
 
 ```bash
-tools/start-playable-boat-route.sh control
+tools/watch-boat-handoff.sh control
 ```
 
-This applies a gentle 0.5-second rightward left-stick turn (a roughly
-20-degree route correction in intent), then returns to straight
-acceleration. It starts the recorder only if Kerosene's non-mutating before/
-after state samples show at least 0.5 m of movement and 0.02 rad of heading
-change. A subtitle-free frame alone is not playable-state evidence.
+The runner-native pad holds throttle and a rightward left-stick correction
+through the input-ignored cinematic. The watcher detects the rendered English
+"you drive" handoff, keeps that correction for two seconds (a shallow,
+roughly 20-degree turn), then atomically switches to straight acceleration and
+starts the 60-second collector. The saved handoff frame makes the state gate
+auditable; a subtitle-free frame alone is not playable-state evidence.
 
 The collector verifies the one exact testing-profile Wine `larp.exe` process,
 captures the actual borderless window, writes OCR sidecars only to make the

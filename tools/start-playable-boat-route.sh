@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Begin the measured route only after visual inspection indicates that the boat
 # is under player control. It verifies that conclusion with the existing
-# non-mutating Kerosene state probe around a gentle half-second runner-native
-# right turn before it starts the fixed 60-second recorder. It never sends desktop
-# input.
+# non-mutating Kerosene state probe around a bounded runner-native right turn
+# before it starts the fixed 60-second recorder. It stops turning at roughly
+# 20 degrees, then never sends desktop input.
 set -euo pipefail
 
 label=${1:-control}
@@ -47,28 +47,51 @@ state_probe() {
   return 75
 }
 
-before=$(state_probe "$root/kerosene-lab-boat-probe-before.run" boat-probe-before)
-install_route "$root/boat-route-turn-right.input"
-echo 'gentle right turn started for 0.5 seconds'
-sleep 0.5
-install_route "$root/boat-route-straight.input"
-after=$(state_probe "$root/kerosene-lab-boat-probe-after.run" boat-probe-after)
-
-read -r bx by bh <<<"$(sed -n 's/.*heading \([-0-9.]*\) at (\([-0-9.]*\), \([-0-9.]*\),.*/\2 \3 \1/p' <<<"$before")"
-read -r ax ay ah <<<"$(sed -n 's/.*heading \([-0-9.]*\) at (\([-0-9.]*\), \([-0-9.]*\),.*/\2 \3 \1/p' <<<"$after")"
-if [ -z "${bx:-}" ] || [ -z "${by:-}" ] || [ -z "${bh:-}" ] || [ -z "${ax:-}" ] || [ -z "${ay:-}" ] || [ -z "${ah:-}" ]; then
-  echo 'Kerosene state was not parseable; no benchmark was recorded' >&2
-  exit 75
-fi
-if ! result=$(awk -v bx="$bx" -v by="$by" -v bh="$bh" -v ax="$ax" -v ay="$ay" -v ah="$ah" '
+measure_state_change() {
+  local before=$1 after=$2
+  local bx by bh ax ay ah
+  read -r bx by bh <<<"$(sed -n 's/.*heading \([-0-9.]*\) at (\([-0-9.]*\), \([-0-9.]*\),.*/\2 \3 \1/p' <<<"$before")"
+  read -r ax ay ah <<<"$(sed -n 's/.*heading \([-0-9.]*\) at (\([-0-9.]*\), \([-0-9.]*\),.*/\2 \3 \1/p' <<<"$after")"
+  if [ -z "${bx:-}" ] || [ -z "${by:-}" ] || [ -z "${bh:-}" ] || [ -z "${ax:-}" ] || [ -z "${ay:-}" ] || [ -z "${ah:-}" ]; then
+    return 1
+  fi
+  awk -v bx="$bx" -v by="$by" -v bh="$bh" -v ax="$ax" -v ay="$ay" -v ah="$ah" '
   BEGIN {
     distance = sqrt((ax - bx) ^ 2 + (ay - by) ^ 2)
     turn = ah - bh
     while (turn > 3.14159265) turn -= 6.2831853
     while (turn < -3.14159265) turn += 6.2831853
     if (turn < 0) turn = -turn
+    printf "%.6f %.6f", distance, turn
+  }
+  '
+}
+
+before=$(state_probe "$root/kerosene-lab-boat-probe-before.run" boat-probe-before)
+install_route "$root/boat-route-turn-right.input"
+echo 'measuring right turn toward 0.35 rad (about 20 degrees)'
+after=''
+for _ in {1..8}; do
+  sleep 0.25
+  after=$(state_probe "$root/kerosene-lab-boat-probe-after.run" boat-probe-after)
+  if ! read -r distance turn <<<"$(measure_state_change "$before" "$after")"; then
+    install_route "$root/boat-route-straight.input"
+    echo 'Kerosene state was not parseable; no benchmark was recorded' >&2
+    exit 75
+  fi
+  awk -v turn="$turn" 'BEGIN { exit !(turn >= 0.30) }' && break
+done
+install_route "$root/boat-route-straight.input"
+
+if [ -z "$after" ]; then
+  echo 'right-turn measurement did not return state; no benchmark was recorded' >&2
+  exit 75
+fi
+read -r distance turn <<<"$(measure_state_change "$before" "$after")"
+if ! result=$(awk -v distance="$distance" -v turn="$turn" '
+  BEGIN {
     printf "distance %.2f m, heading %.3f rad", distance, turn
-    exit !(distance >= 0.5 && turn >= 0.02)
+    exit !(distance >= 0.5 && turn >= 0.10 && turn <= 0.80)
   }
 '); then
   echo "playable-boat input probe did not respond ($result); no benchmark was recorded" >&2
