@@ -41,7 +41,11 @@ echo "watching rendered frames for playable-boat handoff ($label)"
 deadline=$((SECONDS + 900))
 while (( SECONDS < deadline )); do
   is_running || { echo 'testing runner ended before handoff; no trace recorded' >&2; exit 75; }
-  shot=$("$root/capture-testing-screen.sh" --output-dir "$scratch")
+  if ! shot=$("$root/capture-testing-screen.sh" --output-dir "$scratch"); then
+    echo 'rendered capture unavailable; retrying handoff observation' >&2
+    sleep 1
+    continue
+  fi
   ocr="${shot%.png}.txt"
   tesseract "$shot" "${ocr%.txt}" --psm 6 2>/dev/null || true
   if rg -qi 'you[[:space:]]+drive' "$ocr"; then
